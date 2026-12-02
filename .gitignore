@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+app/dist/
+ops/state/
+ops/.env
+target/
+.anchor/
+test-ledger/
+*-keypair.json
