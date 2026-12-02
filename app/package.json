@@ -1,0 +1,41 @@
+{
+  "name": "@hlo/app",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:solana": "vite build --mode solana",
+    "preview": "vite preview",
+    "dev:worker": "vite build --mode solana && wrangler dev --env solana",
+    "deploy:solana": "vite build --mode solana && wrangler deploy --env solana",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ellipsis-labs/rise": "0.11.1",
+    "@solana/kit": "8.5.0",
+    "@wallet-standard/app": "1.1.1",
+    "lightweight-charts": "5.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@hlo/calc": "file:../calc",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0",
+    "wrangler": "4.156.0"
+  }
+}
