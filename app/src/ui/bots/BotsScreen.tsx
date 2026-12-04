@@ -42,7 +42,7 @@ const ix = await client.ixs.buildPlaceMarketOrder({
       <section className="card">
         <h2 className="card-h">Mine with your own Solana bot</h2>
         <p className="card-sub">
-          Any Solana wallet or bot that routes Phoenix Perps orders through Phoenix Flight with HLO&apos;s builder address is counted automatically toward per-minute HLO rewards and the rolling vault.
+          Any Solana wallet or bot that routes Phoenix orders through Phoenix Flight with HLO&apos;s builder address is counted automatically toward HLO rewards and the rolling vault.
         </p>
 
         <div className="token-ca">
@@ -63,7 +63,7 @@ const ix = await client.ixs.buildPlaceMarketOrder({
 
         <ol className="bot-steps">
           <li>
-            <strong>Onboard your Solana trader wallet on Phoenix Perps</strong>
+            <strong>Onboard your Solana trader wallet on Phoenix</strong>
             <p className="muted small">
               Fund your wallet with SOL for transaction fees and native USDC for collateral, then register once via <code>/v1/exchange/build-register-ixs</code> and deposit USDC.
             </p>

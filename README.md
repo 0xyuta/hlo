@@ -2,6 +2,7 @@
 
 **Intro Site:** https://hlotrade.xyz  
 **Live Devnet App:** https://app.hlotrade.xyz  
+**Repository:** https://github.com/0xyuta/HLO  
 **Solana Actions (Blinks) Root:** https://app.hlotrade.xyz/actions.json  
 **Live R2 Rewards Feed:** https://app.hlotrade.xyz/rewards/devnet/latest.json  
 **Live Predictions Feed:** https://app.hlotrade.xyz/rewards/devnet/bets/index.json  
@@ -12,7 +13,7 @@ HLO is a consumer-grade social prediction app on Solana where anyone creates a *
 
 ---
 
-## Hackathon Scope Disclosure (Solana Perps & Prediction Markets Hackathon, Dec 2–8, 2026)
+## Hackathon Scope Disclosure (Solana Prediction Markets Hackathon, Dec 2–8, 2026)
 
 - **Reused from prior HLO work:** The Halo mark identity, 90/10 claim-refining economic concept, and Cloudflare R2 static Merkle publishing architecture.
 - **Newly built natively for Solana during the hackathon (Dec 2–8, 2026):**

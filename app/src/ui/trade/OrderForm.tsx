@@ -32,7 +32,7 @@ export interface OrderResult {
 }
 
 /**
- * Clean perps order form (NO pre-order fee % banner, NO Post-Only toggle in v1 so every
+ * Clean order form (NO pre-order fee % banner, NO Post-Only toggle in v1 so every
  * market/limit order routes cleanly through Flight with direct Wallet Standard signing).
  */
 export function OrderForm({ coin, onResult }: { coin: string; onResult?: (r: OrderResult) => void }) {

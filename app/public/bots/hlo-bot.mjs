@@ -8,7 +8,7 @@
  * Environment variables (never commit keys):
  *   SOLANA_RPC_URL      — Solana Mainnet-Beta RPC URL (e.g. Helius / OrbitFlare)
  *   SOLANA_KEYPAIR_PATH — Path to a local Solana JSON keypair file (64-byte array)
- *   MARKET_SYMBOL       — Phoenix Perps market symbol (default: SOL-PERP)
+ *   MARKET_SYMBOL       — Phoenix market symbol (default: SOL-PERP)
  *   ORDER_SIDE          — "bid" (long) or "ask" (short), default: "bid"
  *   BASE_UNITS          — Order size in base units (default: "0.1")
  *   DRY_RUN             — Set "1" to build & inspect the Flight instruction without sending

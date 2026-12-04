@@ -1,5 +1,5 @@
 const X_URL = "https://x.com/hlotrade";
-const GITHUB_URL = "https://github.com/0xyuta";
+const GITHUB_URL = "https://github.com/0xyuta/HLO";
 
 export function Footer() {
   return (

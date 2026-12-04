@@ -141,7 +141,7 @@ if (validated.kind !== "ok") throw new Error("invalid devnet.json");
 const cfg = validated.config;
 
 describe("Desktop & mobile consumer Bets layouts", () => {
-  it("renders focused desktop navigation, hero, and bet feed without old Perps Trade tab", () => {
+  it("renders focused desktop navigation, hero, and prediction feed without Trade tab", () => {
     mockViewport(false);
     render(<App config={cfg} />);
 

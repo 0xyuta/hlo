@@ -32,22 +32,22 @@ describe("toJson", () => {
 describe("R2Publisher", () => {
   it("puts under the prefix with the content type, and a cache header only when a max age is given", async () => {
     const puts: [string, string, Record<string, string>][] = [];
-    const pub = new R2Publisher({ put: async (k: string, b: string, h: Record<string, string>) => void puts.push([k, b, h]) }, "998/");
+    const pub = new R2Publisher({ put: async (k: string, b: string, h: Record<string, string>) => void puts.push([k, b, h]) }, "devnet/");
     await pub.put("latest.json", "L", "application/json", { maxAgeSeconds: 60 });
     await pub.put("checkpoints/5.json", "C", "application/json");
     expect(puts).toEqual([
-      ["998/latest.json", "L", { "content-type": "application/json", "cache-control": "public, max-age=60" }],
-      ["998/checkpoints/5.json", "C", { "content-type": "application/json" }],
+      ["devnet/latest.json", "L", { "content-type": "application/json", "cache-control": "public, max-age=60" }],
+      ["devnet/checkpoints/5.json", "C", { "content-type": "application/json" }],
     ]);
   });
 
   it("gzip: true sends the gzipped bytes with content-encoding: gzip, and the other headers as without it", async () => {
     const puts: [string, string | Uint8Array, Record<string, string>][] = [];
-    const pub = new R2Publisher({ put: async (k: string, b: string | Uint8Array, h: Record<string, string>) => void puts.push([k, b, h]) }, "998/");
-    const body = JSON.stringify({ users: { "0xab": "x".repeat(2000) } });
+    const pub = new R2Publisher({ put: async (k: string, b: string | Uint8Array, h: Record<string, string>) => void puts.push([k, b, h]) }, "devnet/");
+    const body = JSON.stringify({ users: { "ab": "x".repeat(2000) } });
     await pub.put("users/ab.json", body, "application/json", { gzip: true, maxAgeSeconds: 60 });
     const [key, sent, headers] = puts[0];
-    expect(key).toBe("998/users/ab.json");
+    expect(key).toBe("devnet/users/ab.json");
     expect(sent).toBeInstanceOf(Uint8Array);
     expect((sent as Uint8Array).length).toBeLessThan(body.length);
     expect(gunzipSync(sent as Uint8Array).toString("utf8")).toBe(body);
