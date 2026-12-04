@@ -6,6 +6,7 @@ import { BetDetailScreen } from "./ui/bets/BetDetailScreen";
 import { BetsScreen, type BetFilter } from "./ui/bets/BetsScreen";
 import { CreateBetModal } from "./ui/bets/CreateBetModal";
 import { FaucetModal } from "./ui/bets/FaucetModal";
+import { MyCallsScreen } from "./ui/bets/MyCallsScreen";
 import { BottomNav } from "./ui/BottomNav";
 import { ErrorBoundary, useRetryableLazy } from "./ui/ErrorBoundary";
 import { Footer } from "./ui/Footer";
@@ -21,7 +22,7 @@ const loadExplore = () => import("./ui/explore/ExploreScreen").then((m) => ({ de
 const loadAbout = () => import("./ui/about/AboutScreen").then((m) => ({ default: m.AboutScreen }));
 const loadSwap = () => import("./ui/swap/SwapScreen").then((m) => ({ default: m.SwapScreen }));
 
-export type Tab = "bets" | "rewards" | "explore" | "about" | "more";
+export type Tab = "bets" | "positions" | "rewards" | "explore" | "about" | "more";
 
 const LAZY_TABS = ["rewards", "explore", "about"] as const;
 type LazyTab = (typeof LAZY_TABS)[number];
@@ -32,6 +33,7 @@ const BET_PATH_RE = /^\/(?:predict|bet)\/([1-9]\d{0,17})\/?$/;
 function parseRoute(pathname: string): { tab: Tab; betId: bigint | null; openSwap: boolean } {
   const m = BET_PATH_RE.exec(pathname);
   if (m) return { tab: "bets", betId: BigInt(m[1]), openSwap: false };
+  if (pathname === "/positions" || pathname === "/my-calls") return { tab: "positions", betId: null, openSwap: false };
   if (pathname === "/rewards") return { tab: "rewards", betId: null, openSwap: false };
   if (pathname === "/explore") return { tab: "explore", betId: null, openSwap: false };
   if (pathname === "/about" || pathname === "/tokenomics") return { tab: "about", betId: null, openSwap: false };
@@ -128,6 +130,12 @@ export function App({ config }: { config: AppConfig }) {
               >
                 {activeBetId !== null ? (
                   <BetDetailScreen betId={activeBetId} onBack={() => navigateTab("bets")} />
+                ) : tab === "positions" ? (
+                  <MyCallsScreen
+                    onOpenBet={openBet}
+                    onStartCreate={() => setCreateOpen(true)}
+                    onOpenRewards={() => navigateTab("rewards")}
+                  />
                 ) : tab === "more" ? (
                   <MoreScreen
                     onTab={(t) => navigateTab(t)}
@@ -160,7 +168,7 @@ export function App({ config }: { config: AppConfig }) {
                 tab={tab}
                 betsFilter={betsFilter}
                 onTab={(t) => navigateTab(t, t === "bets" ? "open" : undefined)}
-                onMyBets={() => navigateTab("bets", "mine")}
+                onMyBets={() => navigateTab("positions")}
                 onNewBet={() => setCreateOpen(true)}
               />
             )}

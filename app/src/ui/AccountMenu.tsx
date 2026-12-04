@@ -12,7 +12,13 @@ function avatarIdFor(addr: string): number {
   return h % 8;
 }
 
-export function AccountMenu({ onOpenFaucet }: { onOpenFaucet?(): void }) {
+export function AccountMenu({
+  onOpenFaucet,
+  onOpenPositions,
+}: {
+  onOpenFaucet?(): void;
+  onOpenPositions?(): void;
+}) {
   const cfg = useConfig();
   const { session, disconnect } = useSession();
   const addr = session.kind === "wallet" ? session.address : null;
@@ -78,6 +84,21 @@ export function AccountMenu({ onOpenFaucet }: { onOpenFaucet?(): void }) {
             <span className="k">{cfg.cluster === "devnet" ? "Play dollars" : "Wallet USDC"}</span>
             <span className="v">${fmtUsdc(balance)}</span>
           </div>
+
+          {onOpenPositions && (
+            <button
+              type="button"
+              className="btn small wide account-positions-btn"
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                setOpen(false);
+                onOpenPositions();
+              }}
+            >
+              <span>My Positions &amp; History</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
 
           {cfg.cluster === "devnet" && onOpenFaucet && (
             <button

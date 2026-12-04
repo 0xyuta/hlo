@@ -2,11 +2,19 @@ import { useState } from "react";
 import { useSession } from "../wallet/session";
 import { AccountMenu } from "./AccountMenu";
 
-export function WalletButton({ onOpenFaucet }: { onOpenFaucet?(): void }) {
+export function WalletButton({
+  onOpenFaucet,
+  onOpenPositions,
+}: {
+  onOpenFaucet?(): void;
+  onOpenPositions?(): void;
+}) {
   const { session, wallets, connecting, connect, error } = useSession();
   const [open, setOpen] = useState(false);
 
-  if (session.kind === "wallet") return <AccountMenu onOpenFaucet={onOpenFaucet} />;
+  if (session.kind === "wallet") {
+    return <AccountMenu onOpenFaucet={onOpenFaucet} onOpenPositions={onOpenPositions} />;
+  }
 
   return (
     <div className="menu-anchor">

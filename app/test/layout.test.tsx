@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import devnetJson from "../src/config/devnet.json" with { type: "json" };
 import { validateConfig } from "../src/config/validate";
 import { App } from "../src/App";
+import { deriveUserBetEntry } from "../src/ui/bets/MyCallsScreen";
 
 vi.mock("../src/phoenix/PhoenixProvider", async (orig) => {
   const actual = await orig<typeof import("../src/phoenix/PhoenixProvider")>();
@@ -145,8 +146,9 @@ describe("Desktop & mobile consumer Bets layouts", () => {
     mockViewport(false);
     render(<App config={cfg} />);
 
-    // Focused 4-tab desktop navigation + Devnet actions
+    // Focused desktop navigation + Devnet actions
     expect(screen.getByRole("button", { name: "Predict" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "My Calls" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Rewards" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Explore" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "About" })).toBeTruthy();
@@ -189,5 +191,83 @@ describe("Desktop & mobile consumer Bets layouts", () => {
     render(<App config={cfg} />);
     expect(await screen.findByText(/Predict anything with friends\. Win the pot, or mine HLO\./i)).toBeTruthy();
     expect(screen.getByRole("button", { name: /05.*Buybacks & Staking/i })).toBeTruthy();
+  });
+
+  it("opens dedicated My Positions page from desktop nav, mobile bottom bar, and /positions route", () => {
+    mockViewport(false);
+    render(<App config={cfg} />);
+    fireEvent.click(screen.getByRole("button", { name: "My Calls" }));
+    expect(window.location.pathname).toBe("/positions");
+    expect(screen.getByRole("heading", { name: "My Positions" })).toBeTruthy();
+
+    cleanup();
+    mockViewport(true);
+    window.history.replaceState({}, "", "/");
+    render(<App config={cfg} />);
+    fireEvent.click(screen.getByRole("button", { name: "My Calls" }));
+    expect(window.location.pathname).toBe("/positions");
+    expect(screen.getByRole("heading", { name: "My Positions" })).toBeTruthy();
+  });
+
+  it("derives active, won, missed-call HLO, and referee position entries accurately", () => {
+    const userA = "82miBhLkQhx7UCZeGTUa6japTF4Vji6UF7Xz81MJYxib";
+    const userB = "FM2oi2AeM4rsajBwF9Tm7k2rZ2YJd6oM3bfSa5fUgimi";
+    const settledBet = {
+      betId: 10n,
+      pubkey: "Bet10",
+      escrowVault: "Esc10",
+      creator: userA,
+      format: "duel" as const,
+      mode: "price" as const,
+      status: "settled" as const,
+      statusCode: 4,
+      title: "SOL below $70.55",
+      marketSymbol: "SOL",
+      targetPrice1e6: 70_550_000n,
+      comparator: "lt" as const,
+      settledPrice1e6: 69_110_000n,
+      settledPriceTs: 1796300000,
+      duelStake: 10_000_000n,
+      lockTime: 1796299000,
+      expiryTime: 1796300000,
+      forfeitWindowSecs: 0,
+      refereeTimeoutSecs: 0,
+      referees: [],
+      refereeVotes: [],
+      yesTotal: 10_000_000n,
+      noTotal: 10_000_000n,
+      totalPot: 20_000_000n,
+      yesCount: 1,
+      noCount: 1,
+      duelCounterparty: userB,
+      creatorSide: "yes" as const,
+      proposedOutcome: "none" as const,
+      proposer: null,
+      proposerSide: "none" as const,
+      proposedAt: 0,
+      disputedAt: 0,
+      proofUrl: "",
+      winningSide: "yes" as const,
+      settledAt: 1796300020,
+      feeCollected: 400_000n,
+      payoutPool: 19_600_000n,
+      totalPaidOut: 19_600_000n,
+      losersEarnHlo: true,
+      positions: [
+        { user: userA, side: "yes" as const, amount: 10_000_000n, claimed: true },
+        { user: userB, side: "no" as const, amount: 10_000_000n, claimed: false },
+      ],
+    };
+
+    const winEntry = deriveUserBetEntry(settledBet, userA, 1796300100);
+    expect(winEntry?.won).toBe(true);
+    expect(winEntry?.missed).toBe(false);
+    expect(winEntry?.payoutMicro).toBe(19_600_000n);
+    expect(winEntry?.claimed).toBe(true);
+
+    const loseEntry = deriveUserBetEntry(settledBet, userB, 1796300100);
+    expect(loseEntry?.won).toBe(false);
+    expect(loseEntry?.missed).toBe(true);
+    expect(loseEntry?.isFinished).toBe(true);
   });
 });

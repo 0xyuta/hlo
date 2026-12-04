@@ -18,6 +18,7 @@ export function requestTransfer(dir: "deposit" | "withdraw") {
 
 const TABS: { tab: Tab; label: string }[] = [
   { tab: "bets", label: "Predict" },
+  { tab: "positions", label: "My Calls" },
   { tab: "rewards", label: "Rewards" },
   { tab: "explore", label: "Explore" },
   { tab: "about", label: "About" },
@@ -92,7 +93,7 @@ export function TopBar({
             Free Play $
           </button>
         )}
-        <WalletButton onOpenFaucet={onOpenFaucet} />
+        <WalletButton onOpenFaucet={onOpenFaucet} onOpenPositions={() => onTab("positions")} />
       </div>
     </header>
   );

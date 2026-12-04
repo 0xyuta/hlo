@@ -27,7 +27,7 @@ const SAFE_R2_KEY_RE = /^[a-z0-9/_-]+\.(?:json|png)$/i;
 const BET_PAGE_RE = /^\/(?:predict|bet)\/([1-9]\d{0,17})\/?$/;
 const ACTION_BET_RE = /^\/api\/actions\/bet\/([^/]+)\/?$/;
 const ROOT_ASSET_RE = /^\/(?:halo\.svg|og-default\.png|blink-icon\.png)$/;
-const APP_REDIRECT_RE = /^\/(?:predict|bet|rewards|explore|about|tokenomics|swap)(?:\/|$)/;
+const APP_REDIRECT_RE = /^\/(?:predict|bet|positions|my-calls|rewards|explore|about|tokenomics|swap)(?:\/|$)/;
 
 function withHtmlNoCache(res: Response): Response {
   const ct = res.headers.get("content-type") ?? "";

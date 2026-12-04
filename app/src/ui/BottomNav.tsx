@@ -23,7 +23,7 @@ export function BottomNav({
   onMyBets(): void;
   onNewBet(): void;
 }) {
-  const isMyBets = tab === "bets" && betsFilter === "mine";
+  const isMyBets = tab === "positions" || (tab === "bets" && betsFilter === "mine");
   const isBetsHome = tab === "bets" && !isMyBets;
   const isMore = MORE_TABS.includes(tab);
 
