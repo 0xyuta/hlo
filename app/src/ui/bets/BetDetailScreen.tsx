@@ -527,7 +527,7 @@ export function BetDetailScreen({
           </div>
         )}
 
-        {/* Mode B: Claim We Won (propose_outcome) */}
+        {/* Mode B: Report Result (propose_outcome) */}
         {canPropose && user && (
           <div className="settle-box">
             <h3 className="card-h">Event ended — report the result</h3>
@@ -575,7 +575,7 @@ export function BetDetailScreen({
                 })
               }
             >
-              {busy ? "Submitting…" : "Claim We Won"}
+              {busy ? "Submitting…" : `Submit Result: ${proposeSide.toUpperCase()} Won`}
             </button>
           </div>
         )}
@@ -650,7 +650,7 @@ export function BetDetailScreen({
           </div>
         )}
 
-        {/* Mode B: Claim Win (No Response) */}
+        {/* Mode B: Finalize Result (No Response) */}
         {canFinalizeSilence && user && (
           <div className="settle-box">
             <h3 className="card-h">No response within the timer</h3>
@@ -674,7 +674,7 @@ export function BetDetailScreen({
                 })
               }
             >
-              Claim Win (No Response)
+              {busy ? "Finalizing…" : `Finalize Result (${bet.proposedOutcome.toUpperCase()} Won)`}
             </button>
           </div>
         )}
