@@ -12,7 +12,14 @@ import {
   limitFromPct,
   sizeFromMargin,
 } from "../src/phoenix/categories";
-import { isUserRejection, solanaCapable, WALLET_STANDARD_USER_REJECTED, type SolanaWalletLike } from "../src/wallet/solana";
+import {
+  connectSolanaSilent,
+  disconnectSolana,
+  isUserRejection,
+  solanaCapable,
+  WALLET_STANDARD_USER_REJECTED,
+  type SolanaWalletLike,
+} from "../src/wallet/solana";
 import { buildComputeBudgetIxs, FLIGHT_ORDER_CU } from "../src/wallet/tx";
 import { handle } from "../worker/index";
 
@@ -83,6 +90,53 @@ describe("Solana Wallet Standard & compute budget", () => {
     expect(ixs).toHaveLength(2);
     expect(new DataView(ixs[0].data!.buffer).getUint32(1, true)).toBe(450_000);
     expect(new DataView(ixs[1].data!.buffer).getBigUint64(1, true)).toBe(10_000n);
+  });
+
+  it("reconnects silently via connect({ silent: true }) or pre-authorized accounts and disconnects cleanly", async () => {
+    let silentCalled = false;
+    let disconnectCalled = false;
+    const acct = {
+      address: "82miBhLkQhx7UCZeGTUa6japTF4Vji6UF7Xz81MJYxib",
+      chains: ["solana:devnet"],
+      features: ["solana:signTransaction"],
+    };
+    const w: SolanaWalletLike = {
+      name: "Solflare",
+      icon: "",
+      chains: ["solana:devnet"],
+      accounts: [],
+      features: {
+        "standard:connect": {
+          connect: async (opts?: { silent?: boolean }) => {
+            silentCalled = Boolean(opts?.silent);
+            return { accounts: opts?.silent ? [acct] : [] };
+          },
+        },
+        "standard:disconnect": {
+          disconnect: async () => {
+            disconnectCalled = true;
+          },
+        },
+        "solana:signTransaction": { supportedTransactionVersions: ["legacy", 0], signTransaction: async () => [] },
+      },
+    };
+    const reconnected = await connectSolanaSilent(w, "solana:devnet");
+    expect(silentCalled).toBe(true);
+    expect(reconnected?.address).toBe(acct.address);
+
+    await disconnectSolana(w);
+    expect(disconnectCalled).toBe(true);
+
+    // Fallback to already-authorized w.accounts if connect({ silent: true }) throws
+    const wPreAuth: SolanaWalletLike = {
+      ...w,
+      accounts: [acct],
+      features: {
+        "standard:connect": { connect: async () => { throw new Error("unsupported"); } },
+        "solana:signTransaction": { supportedTransactionVersions: ["legacy", 0], signTransaction: async () => [] },
+      },
+    };
+    expect((await connectSolanaSilent(wPreAuth, "solana:devnet"))?.address).toBe(acct.address);
   });
 });
 

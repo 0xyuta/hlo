@@ -7,6 +7,8 @@ const SOLANA_SIGN_PREFERENCE: "sign" | "signAndSend" = "sign";
  * withdrawal need: discover, connect, and sign one transaction. Local minimal types; no @solana/wallet-adapter.
  */
 export const CONNECT = "standard:connect";
+export const DISCONNECT = "standard:disconnect";
+export const EVENTS = "standard:events";
 export const SIGN_TX = "solana:signTransaction";
 export const SIGN_AND_SEND = "solana:signAndSendTransaction";
 
@@ -24,6 +26,12 @@ export interface SolanaWalletLike {
 }
 interface ConnectFeature {
   connect(input?: { silent?: boolean }): Promise<{ accounts: readonly SolanaAccountLike[] }>;
+}
+interface DisconnectFeature {
+  disconnect(): Promise<void>;
+}
+interface EventsFeature {
+  on(event: "change", listener: (props: { accounts?: readonly SolanaAccountLike[] }) => void): () => void;
 }
 interface TxFeature {
   supportedTransactionVersions?: readonly (string | number)[];
@@ -45,6 +53,8 @@ const feature = <T,>(w: SolanaWalletLike, name: string, method: string): T | nul
   return f && typeof f === "object" && typeof f[method] === "function" ? (f as T) : null;
 };
 const connectFeature = (w: SolanaWalletLike) => feature<ConnectFeature>(w, CONNECT, "connect");
+const disconnectFeature = (w: SolanaWalletLike) => feature<DisconnectFeature>(w, DISCONNECT, "disconnect");
+const eventsFeature = (w: SolanaWalletLike) => feature<EventsFeature>(w, EVENTS, "on");
 const signFeature = (w: SolanaWalletLike) => feature<SignTxFeature>(w, SIGN_TX, "signTransaction");
 const sendFeature = (w: SolanaWalletLike) => feature<SignAndSendFeature>(w, SIGN_AND_SEND, "signAndSendTransaction");
 /** [P4 §3; WS-FEAT] A version-0 transaction is what the deposit builds; a wallet that cannot sign one is not offered. */
@@ -76,6 +86,50 @@ export async function connectSolana(w: SolanaWalletLike, chain: string): Promise
   const a = accounts.find((x) => canSign(x, chain));
   if (!a) throw new Error(`${w.name} has no account on ${chain.replace("solana:", "Solana ")} that can sign transactions.`);
   return a;
+}
+
+/**
+ * Silent reconnect on page reload: uses Wallet Standard `connect({ silent: true })` (no popup)
+ * and falls back to already-authorized `w.accounts` if the wallet extension pre-populates them.
+ * Returns null without throwing if the user has not authorized this site.
+ */
+export async function connectSolanaSilent(w: SolanaWalletLike, chain: string): Promise<SolanaAccountLike | null> {
+  const c = connectFeature(w);
+  if (c) {
+    try {
+      const { accounts } = await c.connect({ silent: true });
+      const a = accounts.find((x) => canSign(x, chain));
+      if (a) return a;
+    } catch {
+      // Wallet declined silent reconnect or does not accept silent flag; fall back to pre-authorized accounts.
+    }
+  }
+  return w.accounts.find((x) => canSign(x, chain)) ?? null;
+}
+
+/** Best-effort Wallet Standard disconnect (never throws). */
+export async function disconnectSolana(w: SolanaWalletLike): Promise<void> {
+  const d = disconnectFeature(w);
+  if (!d) return;
+  try {
+    await d.disconnect();
+  } catch {
+    // ignore wallet disconnect errors
+  }
+}
+
+/** Subscribes to Wallet Standard account changes on a connected wallet. */
+export function watchWalletAccountChanges(
+  w: SolanaWalletLike,
+  chain: string,
+  onAccount: (account: SolanaAccountLike | null) => void,
+): () => void {
+  const ev = eventsFeature(w);
+  if (!ev) return () => undefined;
+  return ev.on("change", ({ accounts }) => {
+    if (!accounts) return;
+    onAccount(accounts.find((x) => canSign(x, chain)) ?? null);
+  });
 }
 
 /**
